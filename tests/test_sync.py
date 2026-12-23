@@ -68,17 +68,17 @@ class SyncTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "configured currency"):
                 sync.generate(self.config, self.today)
 
-    def test_public_rights_gate(self):
-        with patch.dict(sync.os.environ, {"MARKET_DATA_PUBLICATION_AUTHORIZED": "false"}):
-            with patch.object(sync, "yahoo_data") as mock:
-                with self.assertRaisesRegex(ValueError, "publication blocked"):
-                    sync.generate(self.config, self.today, public=True)
-                mock.assert_not_called()
-
-    def test_public_authorized_mock(self):
-        with patch.dict(sync.os.environ, {"MARKET_DATA_PUBLICATION_AUTHORIZED": "true"}):
-            with patch.object(sync, "yahoo_data", return_value=self.points):
-                self.assertEqual(sync.generate(self.config, self.today, public=True)["mode"], "live")
+    def test_github_sync_without_custom_variables(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "data.json"
+            with (patch.dict(sync.os.environ, {"GITHUB_REPOSITORY": "example/asset-radar"}, clear=True),
+                  patch.object(sync.sys, "argv", ["sync.py"]), patch.object(sync, "OUTPUT", output),
+                  patch.object(sync, "yahoo_data", return_value=self.points)):
+                self.assertEqual(sync.main(), 0)
+            data = json.loads(output.read_text())
+            self.assertEqual(data["mode"], "live")
+            self.assertEqual(data["repository"], "example/asset-radar")
+            self.assertEqual(len(data["assets"]), 12)
 
     def test_monthly_points_exclude_open_month(self):
         rows = [(month+"-01", "100") for month in test_months()]+[("2026-11-28", "110")]

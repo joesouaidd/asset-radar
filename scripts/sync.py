@@ -72,9 +72,7 @@ def csv_data(asset, last_month):
     return monthly_points(((row["date"], row["value"]) for row in reader), last_month)
 
 
-def generate(config, today, public=False):
-    if public and os.environ.get("MARKET_DATA_PUBLICATION_AUTHORIZED", "").lower() != "true":
-        raise ValueError("Public publication blocked: verify data access and redistribution rights, then set the GitHub repository variable MARKET_DATA_PUBLICATION_AUTHORIZED")
+def generate(config, today):
     last_month = completed_month(today)
     assets = []
     ids = set()
@@ -119,11 +117,9 @@ def generate(config, today, public=False):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--public", action="store_true", help="Enforce public data rights before publishing")
-    args = parser.parse_args()
+    argparse.ArgumentParser(description=__doc__).parse_args()
     try:
-        data = generate(json.loads(CONFIG.read_text()), dt.datetime.now(dt.timezone.utc).date(), args.public)
+        data = generate(json.loads(CONFIG.read_text()), dt.datetime.now(dt.timezone.utc).date())
         temporary = OUTPUT.with_suffix(".tmp")
         temporary.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n")
         temporary.replace(OUTPUT)

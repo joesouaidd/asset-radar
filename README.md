@@ -16,20 +16,25 @@ Open http://127.0.0.1:8000. Select any assets, change the period, toggle the ben
 
 ## Deploy using GitHub Pages
 
-1. Create a GitHub **public** repository for a noncommercial personal/educational project, using `main` as its default branch.
-2. Upload all the files in this folder, **including** the hidden `.github` directory and `.gitignore`. Don't upload private data, credentials, or live `site/data.json` unless separately authorized (it is ignored by Git).
-3. In repository Settings → Pages → Build and deployment choose **GitHub Actions**. The preconfigured `sync.yml` workflow builds the data and deploys only the `site/` directory.
-4. After confirming market-data access and public redistribution rights, go to Settings → Secrets and variables → Actions → Variables and add the repository variable `MARKET_DATA_PUBLICATION_AUTHORIZED` with value `true`. This is a deployment safeguard, not an application mode.
-5. Go to Actions → **Sync and publish asset radar** → Run workflow → main. Wait for the deployment to finish.
-6. The site has a Sync data dialog. The recommended, credential-free flow opens the authenticated GitHub Actions page. There is also an advanced direct workflow trigger that accepts a temporary fine-grained token limited to this repository with **Actions: write**. Never embed this token in source code, a public URL, configuration or local storage; don't use the advanced form on a site you don't control. The token is cleared from the input immediately and is not stored. After a successful deployment, click Reload published data.
+The workflow runs `python scripts/sync.py` with the same live-only behavior as a local run. No custom repository variable or mode flag is required. Before pushing to `main`, confirm that your data source permits automated retrieval and public redistribution, including derived results and any required attribution. The deployed site makes `data.json` publicly accessible.
 
-The workflow runs automatically on the third day of every month at 08:15 UTC (to allow monthly data to arrive), plus main-branch pushes and manual requests. The site remains served if a workflow stops. On successful live sync, it records a small metadata commit; it does not commit public market price files. GitHub may disable schedules after 60 days without repository activity, and workflow runs can be delayed. Do not rely on this as permanent uptime. If a data request fails, publication stops, leaving the previously deployed site intact. If branch protection blocks the metadata push, remove that optional step or use a permitted review workflow; do not weaken security to force the commit.
+1. Use a public GitHub repository with `main` as its default branch.
+2. In **Settings > Pages > Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push the project contents to the repository root, including `.github/workflows/sync.yml` and `.gitignore`. Keep credentials, private data and the generated `site/data.json` out of Git.
+4. Open **Actions > Sync and publish asset radar**. Wait for both **build** and **deploy** to succeed, then open the site link in the deployment summary.
+
+### Refresh the dashboard
+
+- **Automatic** runs are scheduled for the third day of each month at 08:15 UTC. Pushes to `main` also trigger a run unless only `last-sync.json` changed. GitHub may delay scheduled runs or disable them after 60 days of repository inactivity.
+- **Manual** runs start from **Actions > Sync and publish asset radar > Run workflow**. Choose `main` and click **Run workflow**. On the deployed dashboard, **Sync data > Open GitHub Actions** takes you to the same workflow.
+- **Reload published data** reads the latest deployed file. Wait for deployment to finish before reloading. The dashboard shows the update time and the latest completed calendar month.
+- **Advanced** users can trigger the workflow from the dashboard with a temporary fine-grained GitHub token limited to this repository with **Actions: write** permission. The page clears the input and sends the token to GitHub's API. Only enter a token on a site you control.
+
+The build installs yfinance, runs the Python and JavaScript tests, and generates `site/data.json`. It then commits sync metadata to `last-sync.json` on `main` before deploying the `site/` directory. If branch protection blocks the metadata push, the build stops before deployment. A failed sync leaves the last successful site in place.
 
 ## Real historical market data
 
 The application always uses actual market data acquired from its configured data sources. It will never simulate data on a failed request. A failed local synchronization preserves the existing output file; a failed deployment leaves the last successful website unchanged. The downloaded project intentionally includes no generated market data file.
-
-For public use, the GitHub Actions workflow requires the repository variable `MARKET_DATA_PUBLICATION_AUTHORIZED=true`, which you must set only after obtaining the required automated-access and public-redistribution rights (including display and relevant derived data), and fulfilling attribution requirements. If rights are uncertain, keep the dashboard local or use a properly authorized data source.
 
 ### Option A — yfinance (Yahoo Finance historical monthly adjusted prices)
 
@@ -47,9 +52,7 @@ Select VNQ and LEEU.DE to compare US and European listed real estate. Each selec
 
 **No API key is required by the yfinance library.** However, it is unofficial and its open-source license does not license Yahoo's market data. The yfinance project says the Yahoo Finance API is for personal use; Yahoo's terms also restrict automated collection without express prior permission. Obtain the necessary access permission before enabling automated requests. For public deployment, also obtain explicit permission to republish the data and derived results; personal access alone does not qualify.
 
-For an authorized local run, install the dependency and run `python scripts/sync.py`. Serve the result locally using `python -m http.server 8000 --bind 127.0.0.1 --directory site`. No mode switch is needed. Do not upload the real output to public hosting without publication rights.
-
-For an authorized public run, set the repository variable described above and run the existing GitHub Actions workflow. The runner installs yfinance automatically. No API key or token is required for retrieving Yahoo data through yfinance. GitHub workflow authorization remains separate. The library may be throttled or change without notice; a failed fetch leaves the last successful deployment unchanged. No rate-limit circumvention or undocumented workaround is attempted.
+The runner installs yfinance automatically. Provider errors or throttling can interrupt a sync. The dashboard has no simulated fallback.
 
 ### Option B — your own permitted monthly CSV
 
@@ -95,7 +98,7 @@ node --test tests/model.test.cjs
 node --check site/app.js
 ```
 
-The Python tests cover closed-month filtering, live-only generation, publication authorization gating, month-end handling, failed-sync preservation, and mocked yfinance response parsing. JavaScript tests cover common-date alignment, equal-weight benchmark, relative spreads and past-only Z-scores.
+Python tests cover completed months, live-only generation without custom repository variables, EUR-to-USD conversion, missing exchange rates, unsupported currencies, failed-sync preservation and mocked yfinance responses. JavaScript tests cover common-date alignment, the equal-weight benchmark, relative spreads and past-only Z-scores.
 
 ## Policy and documentation references (reviewed 23 December 2026)
 
