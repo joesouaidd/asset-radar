@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+*.tmp
+site/data.json
+private-data/

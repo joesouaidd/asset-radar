@@ -1,0 +1,104 @@
+{
+  "currency": "USD",
+  "assets": [
+    {
+      "id": "world",
+      "name": "Global equities",
+      "symbol": "VT",
+      "color": "#74a8ff",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "us",
+      "name": "US equities",
+      "symbol": "SPY",
+      "color": "#2dd4bf",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "europe",
+      "name": "European equities",
+      "symbol": "VGK",
+      "color": "#a78bfa",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "europe-value-bnp",
+      "name": "European value (BNP Paribas)",
+      "symbol": "EVAE.PA",
+      "currency": "EUR",
+      "color": "#22c4f5",
+      "source": "yfinance",
+      "basis": "BNP Paribas Easy Value Europe UCITS ETF, adjusted close"
+    },
+    {
+      "id": "europe-value-ishares",
+      "name": "European value (iShares)",
+      "symbol": "IEVL.MI",
+      "currency": "EUR",
+      "color": "#e6a1ff",
+      "source": "yfinance",
+      "basis": "iShares Edge MSCI Europe Value Factor UCITS ETF, adjusted close"
+    },
+    {
+      "id": "emerging",
+      "name": "Emerging markets",
+      "symbol": "VWO",
+      "color": "#f472b6",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "symbol": "GLD",
+      "color": "#f7bd4c",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "government",
+      "name": "Government bonds",
+      "symbol": "IEF",
+      "color": "#60d394",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "corporate",
+      "name": "Corporate bonds",
+      "symbol": "LQD",
+      "color": "#a9b5c7",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "property",
+      "name": "US listed real estate",
+      "symbol": "VNQ",
+      "color": "#fb9178",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    },
+    {
+      "id": "europe-property",
+      "name": "European listed real estate",
+      "symbol": "LEEU.DE",
+      "currency": "EUR",
+      "color": "#ff6075",
+      "source": "yfinance",
+      "basis": "Amundi FTSE EPRA Europe Real Estate UCITS ETF, adjusted close"
+    },
+    {
+      "id": "commodities",
+      "name": "Commodities",
+      "symbol": "DBC",
+      "color": "#d4df76",
+      "source": "yfinance",
+      "basis": "adjusted ETF close"
+    }
+  ]
+}

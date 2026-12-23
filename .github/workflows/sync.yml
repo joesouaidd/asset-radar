@@ -1,0 +1,79 @@
+name: Sync and publish asset radar
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['last-sync.json']
+  schedule:
+    - cron: '15 8 3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: asset-radar-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify public market data authorization
+        env:
+          MARKET_DATA_PUBLICATION_AUTHORIZED: ${{ vars.MARKET_DATA_PUBLICATION_AUTHORIZED }}
+        run: |
+          if [ "$MARKET_DATA_PUBLICATION_AUTHORIZED" != "true" ]; then
+            echo "Publication blocked: verify market data access and redistribution rights, then configure the repository variable."
+            exit 1
+          fi
+      - name: Install yfinance
+        run: python -m pip install -r requirements.txt
+      - name: Validate calculations
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/model.test.cjs
+      - name: Generate dashboard data
+        run: python scripts/sync.py --public
+        env:
+          MARKET_DATA_PUBLICATION_AUTHORIZED: ${{ vars.MARKET_DATA_PUBLICATION_AUTHORIZED }}
+      - name: Save actual successful live sync metadata
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          data = json.loads(pathlib.Path("site/data.json").read_text())
+          if data["mode"] == "live":
+              pathlib.Path("last-sync.json").write_text(json.dumps({key:data[key] for key in ("generatedAt", "lastCompleteMonth", "mode")}, indent=2) + "\n")
+          PY
+          if [ -f last-sync.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add last-sync.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Record successful market data synchronization"
+              git push
+            fi
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

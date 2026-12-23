@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Monthly cross-asset relative performance research dashboard">
+  <title>Asset Radar — Cross-asset monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><div class="logo">◈</div><div>Asset Radar<small>Cross-asset monitor</small></div></div>
+    <div class="top-actions"><span id="date-label">Loading data…</span><button id="sync" class="primary">↻ Sync data</button></div>
+  </header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">MONTHLY RESEARCH</p><h1>Markets in perspective.</h1><p>Compare long-term performance and track relative deviations from historical norms.</p></div><div id="mode" class="mode">Loading</div></section>
+    <section id="notice" class="notice" aria-live="polite">Loading monthly observations…</section>
+    <div class="workspace">
+      <aside class="panel asset-panel"><div class="section-head"><h2>Asset classes</h2><span id="selection-count"></span></div>
+        <div class="mini-actions"><button id="select-all">Select all</button><button id="clear-all">Clear</button></div>
+        <div id="assets"></div><label class="benchmark-option"><input id="benchmark" type="checkbox" checked> Show selected-assets benchmark</label>
+        <p class="aside-note">Selections affect both charts and the equal-weight benchmark. Preferences stay in this browser.</p>
+      </aside>
+      <section class="panel chart-panel"><div class="section-head"><div><h2 id="chart-title">Growth of 100</h2><p id="chart-subtitle">Monthly observations · rebased to first common month</p></div><div class="seg" id="view"><button data-view="growth" class="active">Growth</button><button data-view="relative">Z-score</button></div></div>
+        <div class="filters"><div class="seg" id="period"><button data-period="12">1Y</button><button data-period="36">3Y</button><button data-period="60">5Y</button><button data-period="120" class="active">10Y</button><button data-period="all">All</button></div><label>Relative window <select id="window"><option value="12">12 months</option><option value="36" selected>36 months</option><option value="60">60 months</option></select></label></div>
+        <div class="chart-area"><svg id="chart" role="img" aria-label="Monthly asset comparison chart" viewBox="0 0 900 390"></svg><div id="chart-tooltip" hidden></div></div><div id="legend" class="legend"></div>
+        <div class="chart-foot"><span id="chart-foot">Common dates only; missing months are not imputed.</span><button id="export" class="subtle">↓ Export visible data</button></div>
+      </section>
+    </div>
+    <section class="panel status-panel"><div class="section-head"><div><h2>Relative status</h2><p>Trailing asset-versus-peers return, standardized against prior observations</p></div><span class="tag">Historical signal · not fair value</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Asset</th><th>12M return</th><th>Relative spread</th><th>Historical Z</th><th>Status</th><th>3M direction</th></tr></thead><tbody id="status-body"></tbody></table></div>
+      <p class="aside-note" id="method"></p>
+    </section>
+    <details class="panel methodology"><summary>Methodology and data sources</summary><p>All selected instruments use their common consecutive monthly history. The benchmark is an equal-weight, monthly-rebalanced basket; the asset-relative calculation excludes the asset itself. Log return spreads over the selected window are standardized against up to 120 preceding monthly spreads (minimum 24). A positive Z-score means unusually strong relative performance, not proven overvaluation.</p><p>Only completed calendar months are considered. For live analysis use consistent-currency positive total-return indices or adjusted ETF prices. Proxies may differ from asset-class spot or index returns. No trade recommendation or price forecast is produced.</p><div id="sources"></div></details>
+    <footer>Asset Radar · Research tool · No personalized investment advice</footer>
+  </main>
+  <dialog id="sync-dialog"><form method="dialog" class="dialog-body"><div class="section-head"><h2>Synchronize data</h2><button value="close" class="subtle">✕</button></div><p>Run the monthly data pipeline in GitHub Actions. Only repository owners or authorized collaborators can trigger it.</p><a id="actions-link" class="primary link-button" target="_blank" rel="noopener noreferrer">Open GitHub Actions ↗</a><p class="aside-note">Select <strong>Run workflow</strong> in GitHub. After deployment, return here and reload the data.</p><button id="reload" type="button" class="secondary">Reload published data</button><details><summary>Advanced: trigger from this page</summary><p>Use a fine-grained GitHub token limited to this repository with Actions: write permission. It is sent only to api.github.com, never stored, and cleared immediately. Prefer the GitHub Actions link if you do not want to enter a token.</p><label>Temporary token<input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="dispatch" type="button" class="primary">Run synchronization</button></details><div id="sync-result" role="status"></div></form></dialog>
+</body></html>
