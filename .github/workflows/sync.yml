@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths-ignore: ['last-sync.json']
   schedule:
-    - cron: '15 8 3 * *'
+    - cron: '15 8 * * 1'
   workflow_dispatch:
 permissions:
   contents: read

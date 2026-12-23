@@ -25,7 +25,7 @@ The workflow runs `python scripts/sync.py` with the same live-only behavior as a
 
 ### Refresh the dashboard
 
-- **Automatic** runs are scheduled for the third day of each month at 08:15 UTC. Pushes to `main` also trigger a run unless only `last-sync.json` changed. GitHub may delay scheduled runs or disable them after 60 days of repository inactivity.
+- **Automatic** runs are scheduled for every monday at 08:15 UTC. Pushes to `main` also trigger a run unless only `last-sync.json` changed. GitHub may delay scheduled runs or disable them after 60 days of repository inactivity.
 - **Manual** runs start from **Actions > Sync and publish asset radar > Run workflow**. Choose `main` and click **Run workflow**. On the deployed dashboard, **Sync data > Open GitHub Actions** takes you to the same workflow.
 - **Reload published data** reads the latest deployed file. Wait for deployment to finish before reloading. The dashboard shows the update time and the latest completed calendar month.
 - **Advanced** users can trigger the workflow from the dashboard with a temporary fine-grained GitHub token limited to this repository with **Actions: write** permission. The page clears the input and sends the token to GitHub's API. Only enter a token on a site you control.
